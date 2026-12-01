@@ -14,6 +14,8 @@ function Form() {
     "Biology",
     "Computer Science",
     "Computer Science (Practical)",
+    "Artificial Intelligence",
+    "Artificial Intelligence (Practical)",
     "Accounts",
     "Commerce",
     "Economics",
@@ -188,11 +190,11 @@ function DownloadButton({ projectInfo }) {
       onClick={async () => {
         const blob = await pdf(
           <PDF
-            studentName={projectInfo.student}
+            studentName={projectInfo.student.trim()}
             grade={projectInfo.grade}
-            projectName={projectInfo.project}
+            projectName={projectInfo.project.trim()}
             subject={projectInfo.subject}
-            teacher={projectInfo.teacher}
+            teacher={projectInfo.teacher.trim()}
             year={projectInfo.year}
           />,
         ).toBlob();
