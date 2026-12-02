@@ -22,6 +22,26 @@ function Form() {
     "Political Science",
   ];
 
+  const monthsList = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  const getDefaultMonth = (selectedGrade, selectedSubject) =>
+    selectedGrade === "XII" && selectedSubject.includes(" (Practical)")
+      ? "January"
+      : "February";
+
   const getCurrentAcademicYear = () => {
     const currentDate = new Date();
     if (currentDate.getMonth() <= 2) {
@@ -36,6 +56,10 @@ function Form() {
   const [project, setProject] = useState("");
   const [subject, setSubject] = useState(subjectsList[0]);
   const [teacher, setTeacher] = useState("");
+  const [month, setMonth] = useState(() =>
+    getDefaultMonth("XII", subjectsList[0]),
+  );
+  const [monthManuallySet, setMonthManuallySet] = useState(false);
   const [year, setYear] = useState(`${getCurrentAcademicYear()}`);
 
   const [projectNameEnabled, setProjectNameEnabled] = useState(true);
@@ -85,7 +109,13 @@ function Form() {
           <select
             id="grade"
             value={grade}
-            onChange={(event) => setGrade(event.target.value)}
+            onChange={(event) => {
+              const newGrade = event.target.value;
+              setGrade(newGrade);
+              if (!monthManuallySet) {
+                setMonth(getDefaultMonth(newGrade, subject));
+              }
+            }}
             required
           >
             <option value="XII">XII</option>
@@ -98,10 +128,12 @@ function Form() {
             id="subject"
             value={subject}
             onChange={(event) => {
-              setSubject(event.target.value);
-              setProjectNameEnabled(
-                !event.target.value.includes(" (Practical)"),
-              );
+              const newSubject = event.target.value;
+              setSubject(newSubject);
+              setProjectNameEnabled(!newSubject.includes(" (Practical)"));
+              if (!monthManuallySet) {
+                setMonth(getDefaultMonth(grade, newSubject));
+              }
               setFormFilled(checkFormFilled());
             }}
             required
@@ -154,6 +186,24 @@ function Form() {
           </datalist>
         </div>
         <div className="field">
+          <label>Month</label>
+          <select
+            id="month"
+            value={month}
+            onChange={(event) => {
+              setMonth(event.target.value);
+              setMonthManuallySet(true);
+            }}
+            required
+          >
+            {monthsList.map((monthName) => (
+              <option value={monthName} key={monthName}>
+                {monthName}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
           <label>Year</label>
           <input
             className="input"
@@ -171,7 +221,15 @@ function Form() {
       {formFilled && (
         <>
           <DownloadButton
-            projectInfo={{ student, project, grade, subject, teacher, year }}
+            projectInfo={{
+              student,
+              project,
+              grade,
+              subject,
+              teacher,
+              month,
+              year,
+            }}
           />
           <p className="verify">
             ⓘ Please verify the details in the PDF carefully
@@ -195,6 +253,7 @@ function DownloadButton({ projectInfo }) {
             projectName={projectInfo.project.trim()}
             subject={projectInfo.subject}
             teacher={projectInfo.teacher.trim()}
+            month={projectInfo.month}
             year={projectInfo.year}
           />,
         ).toBlob();

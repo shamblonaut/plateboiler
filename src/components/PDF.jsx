@@ -166,7 +166,15 @@ const BorderedPage = ({ children }) => (
   </Page>
 );
 
-const PDF = ({ studentName, grade, projectName, subject, teacher, year }) => {
+const PDF = ({
+  studentName,
+  grade,
+  projectName,
+  subject,
+  teacher,
+  month,
+  year,
+}) => {
   const isPractical = subject.includes(" (Practical)");
   const cleanSubject = subject.replace(" (Practical)", "");
 
@@ -202,7 +210,9 @@ const PDF = ({ studentName, grade, projectName, subject, teacher, year }) => {
         <View style={styles.section}>
           <Text style={styles.subtitleBold}>SECONDARY LEVEL DEPARTMENT</Text>
           <Text style={styles.subtitleSpaced}>Bekal</Text>
-          <Text style={styles.subtitle}>FEBRUARY {year}</Text>
+          <Text style={styles.subtitle}>
+            {month.toUpperCase()} {year}
+          </Text>
         </View>
       </BorderedPage>
 
